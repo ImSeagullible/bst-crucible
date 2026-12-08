@@ -343,7 +343,7 @@
     }
     .board-tabs button { padding: 4px 18px 5px; font-size: .88rem; }
 
-    /* crucible: stats over details | map; planner wide: team | space | map; narrower: stacked */
+    /* crucible: stats over details | map. planner: team on top; space | loot | map; bonuses | score */
     .crucible, .planner { display: grid; gap: 22px; align-items: start; }
     .crucible {
       grid-template-columns: minmax(0, 1fr) minmax(0, 640px);
@@ -351,18 +351,20 @@
       grid-template-rows: auto 1fr;
     }
     .planner {
-      grid-template-columns: minmax(300px, 1fr) minmax(340px, 1fr) minmax(0, 600px);
-      grid-template-areas: "team node map";
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 600px);
+      grid-template-areas: "team team team" "node loot map" "bonus bonus score";
     }
     .crucible .board-side { grid-area: side; }
     .crucible .board-map, .planner .plan-map { grid-area: map; }
     .crucible .node-detail { grid-area: detail; margin-top: 0; }
-    .planner .plan-team { grid-area: team; align-self: start; }
+    .planner .plan-team { grid-area: team; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 22px; align-items: start; }
     .planner .plan-node { grid-area: node; margin-top: 0; }
+    .planner .plan-loot { grid-area: loot; }
+    .planner .plan-bonus { grid-area: bonus; }
+    .planner .score { grid-area: score; margin: 0; max-width: none; }
     .crucible .node-detail .enemies { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-    @media (max-width: 1799px) {
-      /* selected space first, team under it; the last row takes up the map's extra height */
-      .planner { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); grid-template-areas: "node map" "team map"; grid-template-rows: auto 1fr; }
+    @media (max-width: 1499px) {
+      .planner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "team team" "node map" "loot map" "bonus score"; }
     }
 
     .board-stats {
@@ -541,6 +543,14 @@
     }
     details.fold[open] > summary::after { transform: rotate(180deg); }
     .fold-body { padding: 6px 0 20px; }
+    details.section-fold > summary.win-title { list-style: none; cursor: pointer; user-select: none; margin-bottom: 0; align-items: center; }
+    details.section-fold > summary.win-title::-webkit-details-marker { display: none; }
+    details.section-fold > summary.win-title::after {
+      content: ""; width: 24px; height: 13px; flex-shrink: 0;
+      background: url(assets/ui/chevron.png) center / contain no-repeat; transition: transform .2s;
+    }
+    details.section-fold[open] > summary.win-title { margin-bottom: 14px; }
+    details.section-fold[open] > summary.win-title::after { transform: rotate(180deg); }
 
     /* ─── Action tooltips (same layout as the in-game tooltip) ───── */
     .tips { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; align-items: start; }
@@ -629,7 +639,7 @@
     .team-bonus { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; }
     .team-bonus li { font-size: .74rem; padding: 1px 9px; border-radius: 999px; background: #5d8a3e; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.35); }
 
-    .picker { margin-top: 14px; }
+    .picker { margin-top: 0; }
     .picker .move-detail { padding: 10px 12px 12px; }
     .beast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 4px; max-height: 300px; overflow-y: auto; padding: 2px; }
     .pick {
@@ -663,20 +673,51 @@
     .score .calc { color: var(--ink-soft); font-size: .8rem; }
     .score .pts { font-family: 'Oswald', sans-serif; font-size: 1rem; text-align: right; color: #2c2218; }
     .score .muted { opacity: .5; }
-    .boosts { border-top: 1px solid #a8997d; background: rgba(245,240,228,.45); }
-    .boosts > summary {
-      list-style: none; cursor: pointer; user-select: none; display: flex; align-items: center; gap: 8px;
-      padding: 7px 14px; font-family: 'Oswald', sans-serif; font-size: 1rem; color: var(--title);
-    }
-    .boosts > summary::-webkit-details-marker { display: none; }
-    .boosts > summary small { font-family: 'Noto Sans', sans-serif; font-size: .76rem; color: var(--ink-soft); }
-    .boosts > summary::after {
-      content: ""; margin-left: auto; width: 20px; height: 11px;
-      background: url(assets/ui/chevron.png) center / contain no-repeat; transition: transform .2s;
-    }
-    .boosts[open] > summary::after { transform: rotate(180deg); }
-    .boosts > summary:hover { background: rgba(233,210,168,.5); }
-    .boosts ul { list-style: none; max-height: 420px; overflow-y: auto; padding: 0 8px 8px; }
+    .hp-field { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 7px 14px;
+      border-top: 1px solid #a8997d; background: rgba(245,240,228,.45); font-size: .82rem; }
+    .hp-field label { font-family: 'Oswald', sans-serif; font-size: 1rem; color: var(--title); }
+    .hp-field input { width: 7.5em; padding: 2px 6px; font: inherit; color: #2c2218; background: #f6f1e4;
+      border: 1px solid #a8997d; border-radius: 3px; }
+    .hp-field small { color: var(--ink-soft); font-size: .76rem; }
+    .gear-held { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 7px 14px 9px;
+      border-top: 1px solid #a8997d; font-size: .8rem; color: var(--ink-soft); }
+    .gear-held b { font-family: 'Oswald', sans-serif; font-weight: 400; font-size: 1rem; color: var(--title); margin-right: 4px; }
+    .gear-held .gbtn { all: unset; cursor: pointer; position: relative; display: inline-flex; border-radius: 4px; }
+    .gear-held .gbtn:focus-visible { outline: 2px solid var(--gold-line); }
+    .gear-held img { width: 26px; height: 26px; border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+    .gear-held .ring { height: 26px; padding: 0 7px; display: inline-flex; align-items: center; border-radius: 4px;
+      font-size: .72rem; color: #2c2218; background: #e9dcc0; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+    .gear-held .gbtn.off { opacity: .35; filter: grayscale(1); }
+    .gear-held .gbtn.off::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; border-top: 2px solid var(--red); transform: rotate(-35deg); }
+    .gear-held .over { color: var(--red); font-weight: 600; }
+
+    /* loot chooser */
+    .plan-loot { max-height: 760px; overflow-y: auto; padding: 14px 16px 16px; background: rgba(245,240,228,.5); border: 1px solid #b3a58a; border-radius: 5px; min-width: 0; }
+    .loot-tools { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+    .loot-tools .pill { font-size: .74rem; padding: 2px 11px 3px; }
+    .loot-src + .loot-src { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(163,149,123,.6); }
+    .loot-src > .field-label small { font-family: 'Noto Sans', sans-serif; font-size: .74rem; color: var(--ink-soft); margin-left: 6px; }
+    .loot-group { margin: 4px 0 8px; }
+    .loot-group > small { display: block; font-size: .74rem; color: var(--ink-soft); margin-bottom: 3px; }
+    .loot-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px; }
+    .litem { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 32px 1fr; gap: 0 8px; align-items: center;
+      padding: 3px 6px 3px 3px; border-radius: 5px; border: 1px solid rgba(163,149,123,.6); background: rgba(255,255,255,.25);
+      font-size: .78rem; line-height: 1.2; }
+    .litem img, .litem .noimg { width: 32px; height: 32px; grid-row: span 2; border-radius: 4px; }
+    .litem .noimg { background: rgba(163,149,123,.35); }
+    .litem b { color: #2c2218; font-weight: 600; }
+    .litem small { font-size: .68rem; color: var(--ink-soft); }
+    .litem small .hp { color: #3f7a2a; font-weight: 700; }
+    .litem small .hp.neg { color: var(--red); }
+    .litem:hover { background: rgba(233,210,168,.8); }
+    .litem.on { background: var(--select); border-color: var(--gold-line); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
+    .litem.held { cursor: not-allowed; opacity: .5; filter: grayscale(.8); }
+    .litem.fixed { cursor: default; background: rgba(93,138,62,.15); border-style: dashed; }
+    .litem:focus-visible { outline: 2px solid var(--gold-line); }
+    .boosts { border: 1px solid #a8997d; border-radius: 5px; overflow: hidden; background: rgba(245,240,228,.5); }
+    .boosts .move-head small { font-family: 'Noto Sans', sans-serif; font-size: .76rem; opacity: .85; margin-left: 6px; }
+    .boosts ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 14px;
+      max-height: 460px; overflow-y: auto; padding: 4px 8px 8px; }
     .boosts li label {
       display: grid; grid-template-columns: auto 1fr auto; gap: 0 10px; align-items: start;
       padding: 5px 6px; border-bottom: 1px solid rgba(163,149,123,.45); cursor: pointer; font-size: .82rem;
@@ -688,11 +729,7 @@
     .boosts li b { color: #2c2218; }
     .boosts li em { font-style: normal; font-size: .7rem; color: #5d8a3e; font-weight: 600; }
     .boosts li small { display: block; color: var(--ink-soft); font-size: .74rem; }
-    .boost-picked { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 0 14px 10px; }
-    .boost-picked:empty, .boosts[open] + .boost-picked { display: none; }
-    .boost-picked li { font-size: .74rem; padding: 1px 9px; border-radius: 999px; background: #5d8a3e; color: #fff;
-      text-shadow: 0 1px 1px rgba(0,0,0,.35); }
-    .boost-picked li span { opacity: .85; }
+    .boosts li .warn { display: block; color: var(--red); font-size: .72rem; font-weight: 600; }
     .boosts li .pts { font-family: 'Oswald', sans-serif; color: var(--title); }
     .score .pts.total { color: var(--title); font-size: 1.15rem; }
     .node .pin { display: none; position: absolute; right: -22%; top: -22%; width: 38%; aspect-ratio: 1; border-radius: 50%;
@@ -779,7 +816,8 @@
     /* ─── Responsive ──────────────────────────────────────────────── */
     @media (max-width: 1000px) {
       .crucible { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "side" "detail"; grid-template-rows: none; }
-      .planner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "node" "team"; grid-template-rows: none; }
+      .planner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "team" "map" "node" "loot" "score" "bonus"; }
+      .planner .plan-team { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 860px) {
       .shell { grid-template-columns: minmax(0, 1fr); }
@@ -816,9 +854,9 @@
         <a href="#gauge" class="subl">Job Gauge</a>
         <a href="#actions" class="subl">Actions</a>
         <a href="#traits" class="subl">Traits</a>
+        <a href="#bestiary">Master's Bestiary</a>
         <a href="#crucible">Crucible of the Unbroken</a>
         <a href="#planner">Run Planner</a>
-        <a href="#bestiary">Master's Bestiary</a>
       </nav>
       <div class="job-mini">
         <img src="assets/icons/job-bst.png" alt="" />
@@ -946,6 +984,52 @@
       </details>
     </section>
 
+    <!-- ── Bestiary ──────────────────────────────────────────────── -->
+    <section class="window" id="bestiary">
+      <details class="section-fold">
+      <summary class="win-title">Master's Bestiary <span class="count" id="resultCount">50/50</span></summary>
+      <div class="toolbar">
+        <input class="search" type="search" id="beastSearch" placeholder="Search name, location, ability, status…" oninput="filterBeasts()" />
+        <select class="pill select" id="classFilter" onchange="filterBeasts()">
+          <option value="">All Classifications</option>
+          <option value="beastkin">Beastkin</option>
+          <option value="vilekin">Vilekin</option>
+          <option value="cloudkin">Cloudkin</option>
+          <option value="seedkin">Seedkin</option>
+          <option value="wavekin">Wavekin</option>
+          <option value="scalekin">Scalekin</option>
+          <option value="soulkin">Soulkin</option>
+          <option value="ashkin">Ashkin</option>
+        </select>
+        <select class="pill select" id="affinityFilter" onchange="filterBeasts()">
+          <option value="">All Affinities</option>
+          <option value="rampant">Rampant</option>
+          <option value="durant">Durant</option>
+          <option value="eldritch">Eldritch</option>
+          <option value="volant">Volant</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table id="beastTable">
+          <thead>
+            <tr>
+              <th onclick="sortTable(0)">#<span class="arr">↕</span></th>
+              <th class="nosort"></th>
+              <th onclick="sortTable(2)">Name<span class="arr">↕</span></th>
+              <th onclick="sortTable(3)">Class<span class="arr">↕</span></th>
+              <th onclick="sortTable(4)">Affinity<span class="arr">↕</span></th>
+              <th onclick="sortTable(5)" title="Trick damage type and statuses the beast can inflict">Type<span class="arr">↕</span></th>
+              <th onclick="sortTable(6)">Location<span class="arr">↕</span></th>
+              <th class="nosort">Trick</th>
+              <th class="nosort">Tempered Release</th>
+            </tr>
+          </thead>
+
+        </table>
+      </div>
+      </details>
+    </section>
+
     <!-- ── Crucible of the Unbroken ──────────────────────────────── -->
     <section class="window" id="crucible">
       <div class="win-title">Crucible of the Unbroken</div>
@@ -990,10 +1074,12 @@
 
       <div class="planner">
         <div class="plan-team">
-          <h3 class="sub" style="margin-top:4px">Team Composition <span class="tally" id="teamTally"></span></h3>
-          <div class="team-slots" id="teamSlots"></div>
-          <div class="team-sum" id="teamSum"></div>
-          <ul class="team-bonus" id="teamBonus"></ul>
+          <div class="team-col">
+            <h3 class="sub" style="margin-top:4px">Team Composition <span class="tally" id="teamTally"></span></h3>
+            <div class="team-slots" id="teamSlots"></div>
+            <div class="team-sum" id="teamSum"></div>
+            <ul class="team-bonus" id="teamBonus"></ul>
+          </div>
 
           <details class="move picker" id="pickerFold" open>
             <summary>
@@ -1014,6 +1100,11 @@
             </div>
           </details>
         </div>
+
+        <div class="plan-node" id="planNode" aria-live="polite"></div>
+
+        <div class="plan-loot" id="planLoot" aria-live="polite"></div>
+
         <div class="plan-map">
           <div class="board-map" id="planMap"><svg id="planLines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
             <div class="map-tools left">
@@ -1029,17 +1120,22 @@
             Click a space to plan it. <strong>Right-click</strong> to add it to your route or remove it.
             Gold rings mark your route, dashed rings the next possible spaces; pins mark notes.
           </p>
-          <div class="score" id="planScore">
-            <div class="move-head">Score Estimate</div>
-            <dl id="scoreRows"></dl>
-            <details class="boosts">
-              <summary>Choose bonus boosts <small id="boostCount"></small></summary>
-              <ul id="boostList"></ul>
-            </details>
-            <ul class="boost-picked" id="boostPicked"></ul>
+        </div>
+
+        <div class="boosts plan-bonus">
+          <div class="move-head">Bonus Boosts <small id="boostCount"></small></div>
+          <ul id="boostList"></ul>
+        </div>
+
+        <div class="score" id="planScore">
+          <div class="move-head">Score Estimate</div>
+          <dl id="scoreRows"></dl>
+          <div class="hp-field">
+            <label for="planHp">Max HP before gear</label>
+            <input type="number" id="planHp" min="0" max="1000000" step="100" inputmode="numeric" placeholder="0" />
+            <small id="planHpHint"></small>
           </div>
         </div>
-        <div class="plan-node" id="planNode" aria-live="polite"></div>
       </div>
 
     </section>
@@ -1052,52 +1148,6 @@
       <div class="toolbar" id="dlgButtons"></div>
       <input type="file" id="dlgFile" accept=".json,.txt,application/json,text/plain" hidden />
     </dialog>
-
-    <!-- ── Bestiary ──────────────────────────────────────────────── -->
-    <section class="window" id="bestiary">
-      <div class="win-title">Master's Bestiary <span class="count" id="resultCount">50/50</span></div>
-      <div class="toolbar">
-        <input class="search" type="search" id="beastSearch" placeholder="Search name, location, ability, status…" oninput="filterBeasts()" />
-        <select class="pill select" id="classFilter" onchange="filterBeasts()">
-          <option value="">All Classifications</option>
-          <option value="beastkin">Beastkin</option>
-          <option value="vilekin">Vilekin</option>
-          <option value="cloudkin">Cloudkin</option>
-          <option value="seedkin">Seedkin</option>
-          <option value="wavekin">Wavekin</option>
-          <option value="scalekin">Scalekin</option>
-          <option value="soulkin">Soulkin</option>
-          <option value="ashkin">Ashkin</option>
-        </select>
-        <select class="pill select" id="affinityFilter" onchange="filterBeasts()">
-          <option value="">All Affinities</option>
-          <option value="rampant">Rampant</option>
-          <option value="durant">Durant</option>
-          <option value="eldritch">Eldritch</option>
-          <option value="volant">Volant</option>
-        </select>
-      </div>
-      <div class="table-wrap">
-        <table id="beastTable">
-          <thead>
-            <tr>
-              <th onclick="sortTable(0)">#<span class="arr">↕</span></th>
-              <th class="nosort"></th>
-              <th onclick="sortTable(2)">Name<span class="arr">↕</span></th>
-              <th onclick="sortTable(3)">Class<span class="arr">↕</span></th>
-              <th onclick="sortTable(4)">Affinity<span class="arr">↕</span></th>
-              <th onclick="sortTable(5)" title="Trick damage type and statuses the beast can inflict">Type<span class="arr">↕</span></th>
-              <th onclick="sortTable(6)">Location<span class="arr">↕</span></th>
-              <th class="nosort">Trick</th>
-              <th class="nosort">Tempered Release</th>
-            </tr>
-          </thead>
-
-        </table>
-      </div>
-    </section>
-
-
   </main>
 </div>
 
@@ -1112,6 +1162,7 @@
 
 <script src="data/crucible.js"></script>
 <script src="data/actions.js"></script>
+<script src="data/loot.js"></script>
 <div class="hover-tip" id="hoverTip" role="tooltip" hidden></div>
 <ul class="ac" id="refAc" role="listbox" hidden></ul>
 <script>
@@ -1185,6 +1236,8 @@
   function openFold(hash) {
     const el = hash && hash.length > 1 && document.getElementById(hash.slice(1));
     if (el && el.matches("details.fold")) { el.open = true; return el; }
+    const inner = el && el.querySelector(":scope > details.section-fold");
+    if (inner) { inner.open = true; return el; }
   }
   document.querySelectorAll("#sideNav a").forEach(a => a.addEventListener("click", () => openFold(a.getAttribute("href"))));
   openFold(location.hash)?.scrollIntoView();
@@ -1649,7 +1702,7 @@
     let state = { board: boards[0].id, plans: {} };
     let selId = null, drawnBoard = null;
 
-    const emptyPlan = () => ({ team: [], route: [], nodes: {}, notes: "", bonuses: [] });
+    const emptyPlan = () => ({ team: [], route: [], nodes: {}, notes: "", bonuses: [], hp: 0, loot: {}, discard: [] });
     const board = () => boardById(state.board);
     const plan = () => state.plans[state.board] ||= emptyPlan();
     const nodePlan = id => plan().nodes[id] || { horns: [null, null, null], note: "" };
@@ -1657,7 +1710,7 @@
       if (np.horns.some(Boolean) || np.note) plan().nodes[id] = np;
       else delete plan().nodes[id];
     }
-    const isEmpty = p => !p.team.length && !p.route.length && !Object.keys(p.nodes).length && !p.notes && !p.bonuses.length;
+    const isEmpty = p => !p.team.length && !p.route.length && !Object.keys(p.nodes).length && !p.notes && !p.bonuses.length && !p.hp && !Object.keys(p.loot || {}).length && !(p.discard || []).length;
 
     // Bonus boosts: team-composition ones are worked out from the team; within a group only one
     // can be earned per run (e.g. a single Degree, one Willing Sacrifice tier).
@@ -1740,7 +1793,15 @@
           route.push(id);
         }
         const bonuses = pickBonuses(b, Array.isArray(p.bonuses) ? p.bonuses.filter(x => typeof x === "string") : []);
-        out.plans[b.id] = { team, route, nodes, notes: str(p.notes, 20000), bonuses };
+        const hp = Number.isFinite(p.hp) ? Math.min(1e6, Math.max(0, Math.floor(p.hp))) : 0;
+        const loot = {};
+        for (const [k, v] of Object.entries(p.loot && typeof p.loot === "object" ? p.loot : {})) {
+          const picks = Array.isArray(v) ? [...new Set(v.filter(x => typeof x === "string" && lootPick(b.id, +k, x)))] : [];
+          if (picks.length) loot[+k] = picks;
+        }
+        const discard = Array.isArray(p.discard)
+          ? [...new Set(p.discard.filter(x => x === STARTING_GEAR || window.LOOT.items[x]?.type === "gear"))] : [];
+        out.plans[b.id] = { team, route, nodes, notes: str(p.notes, 20000), bonuses, hp, loot, discard };
       }
       return out;
     }
@@ -1872,6 +1933,7 @@
       selId = id;
       decorateMap();
       renderNode();
+      renderLoot();
       if (scroll) $("planNode").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
@@ -1920,11 +1982,158 @@
       $("planNode").innerHTML = html;
     }
 
+    // ── loot (from the Console Games Wiki via tools/build_loot.py) ──
+    // A pick is "source|group|item". Fights hand out their Guaranteed items plus one (or up to N)
+    // from each "of the following" group; a treasure coffer gives one item; shops sell any number.
+    // A random space can only turn out one way, so its picks stay within one source.
+    const ITEMS = window.LOOT.items;
+    const STARTING_GEAR = "Ring of Sacrifice";
+    const lootAt = (boardId, id) => window.LOOT.boards[boardId]?.[id] || [];
+    const FIGHT = new Set(["enemy", "elite", "boss"]);
+    function lootPick(boardId, id, key) {
+      const [si, gi, item] = key.split("|"), g = lootAt(boardId, id)[+si]?.groups[+gi];
+      return g && g.items.includes(item) ? { si: +si, gi: +gi, item } : null;
+    }
+    const picksAt = (p, id) => (p.loot || {})[id] || [];
+    // Items received at a space on the route: picks, plus a fight's guaranteed drops
+    function received(boardId, p, id) {
+      const sources = lootAt(boardId, id), picks = picksAt(p, id).map(k => lootPick(boardId, id, k)).filter(Boolean);
+      const out = picks.map(x => x.item);
+      sources.forEach((src, si) => {
+        if (!FIGHT.has(src.kind) || (sources.length > 1 && !picks.some(x => x.si === si))) return;
+        src.groups.filter(g => g.pick == null).forEach(g => out.push(...g.items));
+      });
+      return out;
+    }
+    // Beast gear picked up along the route (no duplicates; the game caps you at 10 held, so
+    // pieces can be marked as discarded and stop counting)
+    function heldGear(b, p) {
+      const gear = [];
+      for (const id of p.route)
+        for (const item of received(b.id, p, id))
+          if (ITEMS[item]?.type === "gear" && !gear.includes(item)) gear.push(item);
+      return gear;
+    }
+    // The game keeps one Max HP multiplier as a whole percent: each piece, in the order picked up,
+    // multiplies it and the result is rounded down (100 → ×1.05 = 105 → ×1.20 = 126 → ×1.17 = 147).
+    // HP is then base × multiplier, rounded down. Matches every in-game reading we've logged.
+    const gearHpMult = gear => gear.reduce((m, g) => Math.floor(m * Math.max(0, 100 + (ITEMS[g].hp || 0)) / 100), 100);
+    // Gear already received before this space (route spaces ahead of it; all of the route when
+    // the space isn't on it), as item -> move it came from. You can't hold two of the same piece.
+    function gearBefore(b, p, id) {
+      const i = p.route.indexOf(id), owned = new Map();
+      for (const r of i < 0 ? p.route : p.route.slice(0, i))
+        for (const item of received(b.id, p, r))
+          if (ITEMS[item]?.type === "gear" && !owned.has(item)) owned.set(item, b.nodes[r].move);
+      return owned;
+    }
+
+    function togglePick(si, gi, item) {
+      const b = board(), p = plan(), id = selId, sources = lootAt(b.id, id), src = sources[si], g = src?.groups[gi];
+      if (!g || (FIGHT.has(src.kind) && g.pick == null)) return;
+      const key = `${si}|${gi}|${item}`, isGear = ITEMS[item]?.type === "gear";
+      if (isGear && gearBefore(b, p, id).has(item) && !picksAt(p, id).includes(key))
+        return status(`You already hold ${ITEMS[item].name} from earlier in the run`, 2500);
+      let picks = picksAt(p, id).filter(k => sources.length === 1 || k.startsWith(`${si}|`));
+      if (picks.includes(key)) picks = picks.filter(k => k !== key);
+      else {
+        if (src.kind === "treasure") picks = picks.filter(k => !k.startsWith(`${si}|`));
+        else if (FIGHT.has(src.kind)) {
+          const same = picks.filter(k => k.startsWith(`${si}|${gi}|`));
+          if (same.length >= g.pick) {
+            if (g.pick > 1) return status(`Only ${g.pick} drop from that group`, 2500);
+            picks = picks.filter(k => !same.includes(k));
+          }
+        }
+        picks.push(key);
+      }
+      p.loot ||= {};
+      if (picks.length) p.loot[id] = picks; else delete p.loot[id];
+      // picking a piece earlier in the run drops the same piece picked further along
+      const at = p.route.indexOf(id);
+      if (isGear && picks.includes(key) && at >= 0)
+        for (const r of p.route.slice(at + 1)) {
+          const rest = picksAt(p, r).filter(k => k.split("|")[2] !== item);
+          if (rest.length !== picksAt(p, r).length) {
+            if (rest.length) p.loot[r] = rest; else delete p.loot[r];
+            status(`Dropped ${ITEMS[item].name} from move ${b.nodes[r].move}: you'd already hold it`, 3000);
+          }
+        }
+      save(); decorateMap(); renderLoot(); renderScore();
+    }
+
+    const SOURCE_LABEL = { enemy: "Spoils", elite: "Spoils", boss: "Spoils", treasure: "Treasure coffer", shop: "Shop stock" };
+    const SOURCE_HINT = { treasure: "choose 1", shop: "buy any" };
+    function lootItem(item, key, on, fixed, heldFrom) {
+      const it = ITEMS[item] || { name: item, type: "other" };
+      const kind = { gear: "Beast gear", item: "Crucible item", feed: "Beast feed" }[it.type] || "Item";
+      const hp = it.type === "gear" && it.hp ? ` · <span class="hp${it.hp < 0 ? " neg" : ""}">Max HP ${it.hp > 0 ? "+" : ""}${it.hp}%</span>` : "";
+      const held = heldFrom != null && !on;
+      return `<button type="button" class="litem${on ? " on" : ""}${fixed ? " fixed" : ""}${held ? " held" : ""}" ${key && !held ? `data-pick="${esc(key)}"` : "disabled"}
+          title="${esc(it.name + (it.desc ? "\n" + it.desc : ""))}" aria-pressed="${!!on}">
+        ${it.icon ? `<img src="assets/icons/loot/${it.icon}" alt="" loading="lazy" />` : `<span class="noimg"></span>`}
+        <b>${esc(it.name)}</b><small>${held ? `Already held · from move ${heldFrom}` : kind + hp}</small></button>`;
+    }
+    function renderLoot() {
+      const b = board(), p = plan(), n = b.nodes[selId], sources = lootAt(b.id, n.id), picks = picksAt(p, n.id);
+      const owned = gearBefore(b, p, n.id);
+      let html = `<div class="detail-head"><img src="${ICON("treasure")}" alt="" />
+        <h3>Loot<small>${n.move ? `Move ${n.move} · ` : ""}${esc(LABEL[n.type])}</small></h3>
+        <div class="loot-tools">
+          ${picks.length ? `<button type="button" class="pill" data-clear="space">Clear this space</button>` : ""}
+          ${Object.keys(p.loot || {}).length ? `<button type="button" class="pill danger" data-clear="all">Clear all loot</button>` : ""}
+        </div></div>`;
+      if (!sources.length) html += `<p class="empty-state">${n.type === "camp" ? "Campsites restore HP; there's nothing to pick up."
+        : n.type === "start" ? "You start with a Ring of Sacrifice."
+        : n.type === "boss" ? "The board ends here; rewards are paid out on clearing it." : "No loot listed for this space."}</p>`;
+      else {
+        if (!p.route.includes(n.id)) html += `<p class="empty-state">Add this space to your route to count its loot.</p>`;
+        html += sources.map((src, si) => {
+          const random = sources.length > 1 ? ` <small>if it's a ${src.kind === "shop" ? "shop" : src.kind === "treasure" ? "treasure" : "fight"}</small>` : "";
+          const hint = SOURCE_HINT[src.kind] ? ` <small>${SOURCE_HINT[src.kind]}</small>` : "";
+          return `<div class="loot-src"><span class="field-label">${SOURCE_LABEL[src.kind] || cap(src.kind)}${random}${hint}</span>
+            ${src.groups.map((g, gi) => [g, gi])
+              // shops: beast gear first, since that's what moves your HP
+              .sort(([a], [c]) => src.kind !== "shop" ? 0 : +c.items.some(i => ITEMS[i]?.type === "gear") - +a.items.some(i => ITEMS[i]?.type === "gear"))
+              .map(([g, gi]) => {
+              const fixed = FIGHT.has(src.kind) && g.pick == null;
+              const verb = src.kind === "shop" ? "Stocks" : "Offers", count = g.label.replace(/ of the following$/, "").toLowerCase();
+              const label = fixed ? "Always dropped" : FIGHT.has(src.kind) ? `${g.label}: pick ${g.pick === 1 ? "the one you got" : `up to ${g.pick}`}`
+                : g.pick == null ? `Always ${src.kind === "shop" ? "stocked" : "offered"}` : `${verb} ${count} of these`;
+              return `<div class="loot-group"><small>${esc(label)}</small><div class="loot-items">${g.items.map(item => {
+                const key = `${si}|${gi}|${item}`;
+                return fixed ? lootItem(item, null, false, true) : lootItem(item, key, picks.includes(key), false, owned.get(item));
+              }).join("")}</div></div>`;
+            }).join("")}</div>`;
+        }).join("");
+      }
+      $("planLoot").innerHTML = html;
+    }
+    $("planLoot").addEventListener("click", e => {
+      const clear = e.target.closest("[data-clear]");
+      if (clear) {
+        const p = plan();
+        if (clear.dataset.clear === "space") delete p.loot[selId];
+        else if (confirm(`Clear every loot pick on ${board().name}?`)) { p.loot = {}; p.discard = []; }
+        else return;
+        save(); decorateMap(); renderLoot(); renderScore();
+        return;
+      }
+      const el = e.target.closest(".litem[data-pick]");
+      if (!el) return;
+      const [si, gi, item] = el.dataset.pick.split("|");
+      togglePick(+si, +gi, item);
+    });
+
 
     // Score estimate for the route. Moves Made is a flat 5,000 for a cleared board; enemies,
     // elites and the boss add fixed points; random spaces only count if they roll a fight, so
-    // they're left out of the minimum. Remaining HP and Bonus Boost depend on the run itself.
+    // they're left out of the minimum. Remaining HP scores on raw HP, not percent: each board has a
+    // fixed HP figure, and points = floor(5000 × HP / boardHP) − 500 (figures measured by evyx.gg).
     const SPACE_POINTS = { enemy: 250, elite: 800, boss: 1000 };
+    const BOARD_HP = { 1: 4800, 2: 8300, 3: 21000, 4: 22750, 5: 24950 };
+    const hpPoints = (boardId, hp) => BOARD_HP[boardId] && hp > 0
+      ? Math.max(0, Math.floor(5000 * hp / BOARD_HP[boardId]) - 500) : 0;
     function renderScore() {
       const b = board(), p = plan(), spaces = p.route.map(id => b.nodes[id]);
       const count = t => spaces.filter(n => n.type === t).length;
@@ -1937,6 +2146,11 @@
         ["Elite Enemy", `${count("elite")} × 800`, count("elite") * 800],
         ["Boss", cleared ? "" : "route doesn't reach the boss yet", cleared ? 1000 : 0],
       ];
+      const gear = heldGear(b, p), discard = p.discard || [];
+      const kept = gear.filter(g => !discard.includes(g)), ring = !discard.includes(STARTING_GEAR);
+      const held = kept.length + ring, mult = gearHpMult(kept) / 100;
+      const base = p.hp || 0, hp = Math.floor(base * gearHpMult(kept) / 100);
+      const hpPts = hpPoints(b.id, hp), hpFloor = BOARD_HP[b.id] / 10;
       const min = rows.reduce((sum, r) => sum + r[2], 0);
       const fromTeam = new Set(teamBonuses(b, p.team).map(x => x.name));
       const chosen = b.bonuses.filter(x => fromTeam.has(x.name) || p.bonuses.includes(x.name));
@@ -1946,14 +2160,29 @@
       const rule = `<hr class="rule" />`;
       $("scoreRows").innerHTML =
         rows.map(([k, calc, v]) => row(k, calc, fmt(v))).join("") +
-        (randomMax ? row("Random spaces", "only if they roll a fight", `up to +${fmt(randomMax)}`, "muted") : "") +
-        row("Remaining HP", "varies", "—", "muted") + rule +
-        row("Minimum", "without bonuses", fmt(min)) +
+        (randomMax ? row("Random spaces", "only if they roll a fight", `up to +${fmt(randomMax)}`, "muted") : "") + rule +
+        row("Minimum", "without HP or bonuses", fmt(min)) +
+        (base ? row("Remaining HP", mult !== 1 ? `${fmt(base)} × ${mult.toFixed(2)} gear = ${fmt(hp)} HP` : `${fmt(hp)} HP`, `+${fmt(hpPts)}`)
+            : row("Remaining HP", "enter your max HP below", "—", "muted")) +
         row("Bonus Boost", chosen.length ? `${chosen.length} chosen` : "none chosen", `+${fmt(boost)}`) + rule +
-        row("Simulated Score", "", fmt(min + boost), "total");
-      $("boostCount").textContent = `${chosen.length} of ${b.bonuses.length}`;
-      $("boostPicked").innerHTML = chosen.map(x =>
-        `<li title="${esc(x.desc)}">${esc(x.name)} <span>+${fmt(x.points)}</span></li>`).join("");
+        row("Simulated Score", "", fmt(min + hpPts + boost), "total");
+      const $hp = $("planHp");
+      if (document.activeElement !== $hp) $hp.value = base || "";
+      $("planHpHint").textContent = BOARD_HP[b.id]
+        ? `Raw HP at the finish, not %; gear from your loot picks multiplies it in the order you pick it up. Scores above ${fmt(hpFloor)} HP; every ${fmt(BOARD_HP[b.id] / 5000 * 100)} HP more adds ~100.`
+        : "";
+      let $gear = $("gearHeld");
+      if (!$gear) { $gear = document.createElement("div"); $gear.id = "gearHeld"; $gear.className = "gear-held"; $("planScore").append($gear); }
+      const gearBtn = (key, inner, title) => `<button type="button" class="gbtn${discard.includes(key) ? " off" : ""}" data-gear="${esc(key)}"
+          title="${esc(title)}\n${discard.includes(key) ? "Discarded · click to keep" : "Click to mark as discarded"}">${inner}</button>`;
+      $gear.innerHTML = `<b>Beast Gear</b>` +
+        gearBtn(STARTING_GEAR, `<span class="ring">Ring</span>`, "Ring of Sacrifice (you start with it)") +
+        gear.map(g => gearBtn(g, ITEMS[g].icon ? `<img src="assets/icons/loot/${ITEMS[g].icon}" alt="${esc(ITEMS[g].name)}" />` : esc(ITEMS[g].name),
+          `${ITEMS[g].name}\n${ITEMS[g].desc}`)).join("") +
+        `<span class="${held > 10 ? "over" : ""}">${held} of 10 held${held > 10 ? " · discard some: click a piece" : ""}</span>` +
+        `<span>· Max HP ×${mult.toFixed(2)}</span>` +
+        (gear.length ? "" : `<span>· pick loot on your route's spaces to add gear</span>`);
+      $("boostCount").textContent = `${chosen.length} of ${b.bonuses.length} chosen · +${fmt(boost)}`;
 
       // The list is built once per board and then only re-synced, so ticking a box keeps your place
       const $list = $("boostList");
@@ -1961,7 +2190,7 @@
         $list.dataset.board = b.id;
         $list.innerHTML = b.bonuses.map(x => `<li><label>
             <input type="checkbox" data-bonus="${esc(x.name)}" ${TEAM_BONUS(x.name) ? "disabled" : ""} />
-            <span><b>${esc(x.name)}</b>${TEAM_BONUS(x.name) ? " <em></em>" : ""}<small>${esc(x.desc)}</small></span>
+            <span><b>${esc(x.name)}</b>${TEAM_BONUS(x.name) ? " <em></em>" : ""}<small>${esc(x.desc)}</small><span class="warn"></span></span>
             <span class="pts">+${fmt(x.points)}</span></label></li>`).join("");
       }
       $list.querySelectorAll("input").forEach(input => {
@@ -1970,6 +2199,9 @@
         input.checked = on;
         input.closest("li").classList.toggle("on", on);
         if (team) input.closest("li").querySelector("em").textContent = on ? "from your team" : "set by your team";
+        input.closest("li").querySelector(".warn").textContent =
+          name === "Nameday Attire" && on && gear.length ? `Your loot picks include ${plural(gear.length, "piece")} of beast gear` :
+          name === "Walking Armory" && on && held < 10 ? `Your plan only holds ${held} of 10 pieces` : "";
       });
     }
     $("boostList").addEventListener("change", e => {
@@ -1982,13 +2214,27 @@
       save(); renderScore();
     });
 
+    $("planScore").addEventListener("click", e => {
+      const el = e.target.closest(".gbtn[data-gear]");
+      if (!el) return;
+      const p = plan(), key = el.dataset.gear, d = p.discard || [];
+      p.discard = d.includes(key) ? d.filter(x => x !== key) : [...d, key];
+      save(); renderScore();
+    });
+
+    $("planHp").addEventListener("input", e => {
+      const v = Math.floor(+e.target.value);
+      plan().hp = Number.isFinite(v) ? Math.min(1e6, Math.max(0, v)) : 0;
+      save(); renderScore();
+    });
+
     function renderAll() {
       $("planBoard").querySelectorAll("button").forEach(btn => btn.setAttribute("aria-pressed", +btn.dataset.id === state.board));
-      renderTeam(); renderPicker(); renderMap(); renderNode(); renderScore();
+      renderTeam(); renderPicker(); renderMap(); renderNode(); renderLoot(); renderScore();
     }
     function changed() {
       save();
-      renderTeam(); renderPicker(); decorateMap(); renderNode(); renderScore();
+      renderTeam(); renderPicker(); decorateMap(); renderNode(); renderLoot(); renderScore();
     }
 
     // ── static UI ──
@@ -2048,7 +2294,7 @@
           p.route = [...chain.slice(1, k + 1), ...paths[0]];
         }
       }
-      save(); decorateMap(); renderNode(); renderScore();
+      save(); decorateMap(); renderNode(); renderLoot(); renderScore();
     }
     $("planNode").addEventListener("change", e => { if (e.target.id === "pnRoute") setRoute(selId, e.target.checked); });
     // Right-click a space to add it to / remove it from the route
