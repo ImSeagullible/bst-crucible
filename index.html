@@ -186,8 +186,18 @@
       text-shadow: 0 1px 0 rgba(255,255,255,.6);
     }
     .hero .subtitle { color: var(--ink-soft); margin-top: 6px; }
-    .hero-links { position: absolute; top: 0; right: 0; z-index: 1; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
-    .hero-links .pill { justify-content: center; }
+    #top .hero { margin-bottom: 0; }
+    #top .hero > div:not([class]) { flex: 1; min-width: 0; padding-right: 210px; } /* clear the corner buttons */
+    .hero .blurb { margin-top: 10px; font-size: .92rem; line-height: 1.5; color: var(--ink); }
+    .hero .blurb a { color: #8a5a14; }
+    .win-title + details.fold, summary.win-title + details.fold { border-top: 0; }
+    /* sized to match the Slop Leaderboard site's header pills (its root font is 16/18/20px by width) */
+    .hero-links { --hl: 16px; position: absolute; top: 0; right: 0; z-index: 1; display: flex; flex-direction: column;
+      align-items: flex-end; gap: calc(.45 * var(--hl)); }
+    .hero-links .pill { font: 500 calc(.82 * var(--hl)) 'Noto Sans', sans-serif; gap: calc(.45 * var(--hl));
+      padding: calc(.3 * var(--hl)) calc(1.05 * var(--hl)) calc(.35 * var(--hl)); cursor: pointer; }
+    @media (min-width: 1600px) { .hero-links { --hl: 18px; } }
+    @media (min-width: 2200px) { .hero-links { --hl: 20px; } }
     a.pill { text-decoration: none; }
     a.pill:hover { filter: brightness(1.12); }
     a.pill:focus-visible { outline: 2px solid var(--gold-line); outline-offset: 2px; }
@@ -376,7 +386,7 @@
     .planner .hp-explain { grid-area: hpinfo; }
     .hp-explain { border: 1px solid #a8997d; border-radius: 5px; overflow: hidden; background: rgba(245,240,228,.5); }
     .hp-body { padding: 10px 16px 14px; font-size: .86rem; line-height: 1.5; max-width: 980px; }
-    .hp-body p + p, .hp-body table + p { margin-top: 8px; }
+    .hp-body p + p, .hp-body table + p { margin-top: 10px; }
     .hp-body code { font-family: Consolas, monospace; font-size: .82rem; background: rgba(163,149,123,.25); padding: 0 4px; border-radius: 3px; }
     .hp-body a { color: #8a5a14; }
     .hp-table { border-collapse: collapse; margin-top: 8px; font-size: .82rem; }
@@ -570,7 +580,14 @@
       background: url(assets/ui/chevron.png) center / contain no-repeat; transition: transform .2s;
     }
     details.section-fold[open] > summary.win-title { margin-bottom: 14px; }
+    details.section-fold > summary.win-title:not(:has(.count))::after { margin-left: auto; }
     details.section-fold[open] > summary.win-title::after { transform: rotate(180deg); }
+    summary.win-title .more { display: inline-block; width: 16px; height: 18px; flex-shrink: 0; align-self: center; opacity: .8;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Cpath d='M2 2l6 6 6-6M2 9l6 6 6-6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+              mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Cpath d='M2 2l6 6 6-6M2 9l6 6 6-6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+      background: var(--red); transition: transform .2s; }
+    summary.win-title:hover .more { transform: translateY(2px); opacity: 1; }
+    details.section-fold[open] > summary.win-title .more { display: none; }
 
     /* ─── Action tooltips (same layout as the in-game tooltip) ───── */
     .tips { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; align-items: start; }
@@ -852,6 +869,7 @@
       .window { padding: 22px 20px 24px; }
       .hero { flex-direction: column; text-align: center; }
       .hero-links { position: static; align-items: center; }
+      #top .hero > div:not([class]) { padding-right: 0; }
       .trait { grid-template-columns: 30px 36px 1fr; }
       .trait .ds { grid-column: 2 / -1; }
       .horns { grid-template-columns: minmax(0, 1fr); }
@@ -888,13 +906,15 @@
 
   <main class="content">
 
-    <!-- ── Overview: job header + collapsible combos, gauge, actions, traits ─ -->
-    <section class="window note" id="overview">
+    <!-- ── Job header ───────────────────────────────────────────── -->
+    <section class="window note" id="top">
       <div class="hero">
         <img class="crest" src="assets/ui/crest.png" alt="Beastmaster crest" />
         <div>
           <h1>Beastmaster</h1>
           <p class="subtitle">Limited Melee DPS · Patch 7.56 · Dawntrail</p>
+          <p class="blurb">Some general information for Beastmaster, though primarily focused on the
+            <a href="#planner">Crucible run planner</a>. Other sections are collapsed by default.</p>
         </div>
         <img class="axe" src="assets/ui/axe.png" alt="" />
         <div class="hero-links">
@@ -902,6 +922,12 @@
           <button type="button" class="pill" id="slopOpen">Slop Disclosure</button>
         </div>
       </div>
+    </section>
+
+    <!-- ── Overview: collapsible combos, gauge, actions, traits ──── -->
+    <section class="window" id="overview">
+      <details class="section-fold">
+      <summary class="win-title">Beastmaster Overview<span class="more" aria-hidden="true"></span></summary>
 
       <details class="fold" id="combos">
         <summary><img src="assets/ui/affinity-rampant.png" alt="" />Combos <small>Instinctual, Intentional and Infinitive</small></summary>
@@ -1007,12 +1033,13 @@
         <summary><img src="assets/icons/traits/6613.png" alt="" />Traits <small id="traitCount"></small></summary>
         <div class="fold-body" id="traitList"></div>
       </details>
+      </details>
     </section>
 
     <!-- ── Bestiary ──────────────────────────────────────────────── -->
     <section class="window" id="bestiary">
       <details class="section-fold">
-      <summary class="win-title">Master's Bestiary <span class="count" id="resultCount">50/50</span></summary>
+      <summary class="win-title">Master's Bestiary<span class="more" aria-hidden="true"></span> <span class="count" id="resultCount">50/50</span></summary>
       <div class="toolbar">
         <input class="search" type="search" id="beastSearch" placeholder="Search name, location, ability, status…" oninput="filterBeasts()" />
         <select class="pill select" id="classFilter" onchange="filterBeasts()">
@@ -1057,7 +1084,8 @@
 
     <!-- ── Crucible of the Unbroken ──────────────────────────────── -->
     <section class="window" id="crucible">
-      <div class="win-title">Crucible of the Unbroken</div>
+      <details class="section-fold">
+      <summary class="win-title">Crucible of the Unbroken Overview<span class="more" aria-hidden="true"></span></summary>
       <div class="board-tabs" id="boardList" role="group" aria-label="Board"></div>
       <div class="crucible">
         <div class="board-side">
@@ -1083,6 +1111,7 @@
         Board data is decoded from the game files. Star-rating labels and status names are inferred and may not match
         the in-game wording exactly.
       </p>
+      </details>
     </section>
 
     <!-- ── Run planner ───────────────────────────────────────────── -->
@@ -1169,20 +1198,40 @@
               has a fixed HP figure, and <code>points = ⌊5000 × HP ÷ board HP⌋ − 500</code> (never below 0). Board HP:
               4,800 · 8,300 · 21,000 · 22,750 · 24,950 for boards 1–5, so anything at or under a tenth of that scores
               nothing. Formula and board figures from <a href="https://evyx.gg/beastmaster/score-calculator" target="_blank" rel="noopener">evyx.gg</a>.</p>
-            <p><strong>Gear stacks onto one multiplier.</strong> The game keeps a single Max HP multiplier as a whole percent,
-              starting at 100. Each beast gear piece, in the order you pick it up, multiplies it and the result is rounded
-              down before the next piece. Your HP is then your starting max HP × that multiplier, rounded down. So the
-              percentages neither simply add up nor fully compound.</p>
+            <p><strong>Gear grows one multiplier; your base HP never changes.</strong> The game tracks a single Max HP
+              multiplier as a whole percent, starting at 100%. Each beast gear piece, in the order you pick it up, grows that
+              multiplier by its % <em>of the multiplier so far</em>, and anything after the decimal point is dropped. Your HP
+              is always your <em>starting</em> max HP × the current multiplier (rounded down), never the previous HP × the
+              new piece.</p>
+            <p><strong>The first piece is always applied to 100%,</strong> whichever piece it is, so it just adds its own
+              percentage (Mythril Greaves takes you to 105%, Belt of Constitution to 120%). Compounding only shows from the
+              second piece on, which is why the same piece can add a different amount depending on what you picked up
+              before it. Gear without Max HP leaves the multiplier alone.</p>
             <table class="hp-table">
-              <thead><tr><th>Picked up</th><th>Multiplier</th><th>1,702 HP becomes</th></tr></thead>
+              <thead><tr><th>Picked up</th><th>Multiplier grows by</th><th>Multiplier</th><th>HP = 1,702 × multiplier</th></tr></thead>
               <tbody>
-                <tr><td>Belt of Constitution +20%</td><td>100 × 1.20 = 120</td><td>2,042</td></tr>
-                <tr><td>Ninja Suit +17%</td><td>120 × 1.17 = 140.4 → 140</td><td>2,382</td></tr>
-                <tr><td>Black Cowl +6%</td><td>140 × 1.06 = 148.4 → 148</td><td>2,518</td></tr>
-                <tr><td>Mythril Armor +15%</td><td>148 × 1.15 = 170.2 → 170</td><td>2,893 → 2,513 points on board 1</td></tr>
+                <tr><td>Start</td><td></td><td>100%</td><td>1,702</td></tr>
+                <tr><td>Belt of Constitution +20%</td><td>20% of 100 = +20</td><td>120%</td><td>1,702 × 1.20 = 2,042</td></tr>
+                <tr><td>Ninja Suit +17%</td><td>17% of 120 = 20.4 → +20</td><td>140%</td><td>1,702 × 1.40 = 2,382</td></tr>
+                <tr><td>Black Cowl +6%</td><td>6% of 140 = 8.4 → +8</td><td>148%</td><td>1,702 × 1.48 = 2,518</td></tr>
+                <tr><td>Mythril Armor +15%</td><td>15% of 148 = 22.2 → +22</td><td>170%</td><td>1,702 × 1.70 = 2,893 → 2,513 points on board 1</td></tr>
               </tbody>
             </table>
-            <p class="note">Adding the percentages (+58%) would give 2,689 HP; compounding them fully would give about 2,913.
+            <p>A second logged run, starting with Mythril Greaves, checked against the HP the player saw after each pickup.
+              The Belt adds +21 here instead of +20, because it was applied to 105% rather than 100%:</p>
+            <table class="hp-table">
+              <thead><tr><th>Picked up</th><th>Multiplier grows by</th><th>Multiplier</th><th>HP = 1,702 × multiplier</th><th>Player saw</th></tr></thead>
+              <tbody>
+                <tr><td>Start</td><td></td><td>100%</td><td>1,702</td><td>1,702</td></tr>
+                <tr><td>Mythril Greaves +5%</td><td>5% of 100 = +5</td><td>105%</td><td>1,702 × 1.05 = 1,787</td><td>1,787</td></tr>
+                <tr><td>Belt of Constitution +20%</td><td>20% of 105 = +21</td><td>126%</td><td>1,702 × 1.26 = 2,144</td><td>2,144</td></tr>
+                <tr><td>Ninja Suit +17%</td><td>17% of 126 = 21.42 → +21</td><td>147%</td><td>1,702 × 1.47 = 2,501</td><td>2,501</td></tr>
+                <tr><td>Spirited Ring +3%</td><td>3% of 147 = 4.41 → +4</td><td>151%</td><td>1,702 × 1.51 = 2,570</td><td>2,570</td></tr>
+                <tr><td>Mythril Gloves +5%</td><td>5% of 151 = 7.55 → +7</td><td>158%</td><td>1,702 × 1.58 = 2,689</td><td>2,689</td></tr>
+                <tr><td>Mythril Armor +15%</td><td>15% of 158 = 23.7 → +23</td><td>181%</td><td>1,702 × 1.81 = 3,080</td><td>3,080</td></tr>
+              </tbody>
+            </table>
+            <p class="note">For the first run, adding the percentages (+58%) would give 2,689 HP; compounding them fully would give about 2,913.
               The rule above matches every in-game reading logged so far, but it comes from testing, not game files.</p>
           </div>
         </div>
@@ -1300,7 +1349,8 @@
   // Nav links into a collapsed section open it first
   function openFold(hash) {
     const el = hash && hash.length > 1 && document.getElementById(hash.slice(1));
-    if (el && el.matches("details.fold")) { el.open = true; return el; }
+    for (let d = el && el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+    if (el && el.matches("details.fold")) return el;
     const inner = el && el.querySelector(":scope > details.section-fold");
     if (inner) { inner.open = true; return el; }
   }
@@ -1475,7 +1525,7 @@
     $list.querySelectorAll("button").forEach(btn =>
       btn.addEventListener("click", () => renderBoard(boards.find(b => b.id === +btn.dataset.id))));
     renderBoard(boards.find(b => m && b.id === +m[1]) || boards[0], !!m);
-    if (m) document.getElementById("crucible").scrollIntoView();
+    if (m) openFold("#crucible").scrollIntoView();
   })();
 
   // ── Beasts: names and capture locations; everything else from data/actions.js ─
