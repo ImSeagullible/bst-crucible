@@ -186,6 +186,17 @@
       text-shadow: 0 1px 0 rgba(255,255,255,.6);
     }
     .hero .subtitle { color: var(--ink-soft); margin-top: 6px; }
+    .hero-links { position: absolute; top: 0; right: 0; z-index: 1; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+    .hero-links .pill { justify-content: center; }
+    a.pill { text-decoration: none; }
+    a.pill:hover { filter: brightness(1.12); }
+    a.pill:focus-visible { outline: 2px solid var(--gold-line); outline-offset: 2px; }
+    dialog.slop p { font-size: .92rem; line-height: 1.55; }
+    dialog.slop p + p { margin-top: 10px; }
+    dialog.slop .win-title { align-items: center; }
+    dialog.slop .x { all: unset; margin-left: auto; cursor: pointer; font-family: "Noto Sans", sans-serif; font-size: 1.9rem; line-height: 1; padding: 0 6px 2px; color: var(--ink-soft); }
+    dialog.slop .x:hover { color: var(--red); }
+    dialog.slop .x:focus-visible { outline: 2px solid var(--gold-line); }
     .hero .axe {
       position: absolute; right: 30px; top: 50%;
       width: 230px; transform: translateY(-50%) rotate(8deg);
@@ -352,7 +363,7 @@
     }
     .planner {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 600px);
-      grid-template-areas: "team team team" "node loot map" "bonus bonus score";
+      grid-template-areas: "team team team" "node loot map" "bonus bonus score" "hpinfo hpinfo hpinfo";
     }
     .crucible .board-side { grid-area: side; }
     .crucible .board-map, .planner .plan-map { grid-area: map; }
@@ -362,9 +373,18 @@
     .planner .plan-loot { grid-area: loot; }
     .planner .plan-bonus { grid-area: bonus; }
     .planner .score { grid-area: score; margin: 0; max-width: none; }
+    .planner .hp-explain { grid-area: hpinfo; }
+    .hp-explain { border: 1px solid #a8997d; border-radius: 5px; overflow: hidden; background: rgba(245,240,228,.5); }
+    .hp-body { padding: 10px 16px 14px; font-size: .86rem; line-height: 1.5; max-width: 980px; }
+    .hp-body p + p, .hp-body table + p { margin-top: 8px; }
+    .hp-body code { font-family: Consolas, monospace; font-size: .82rem; background: rgba(163,149,123,.25); padding: 0 4px; border-radius: 3px; }
+    .hp-body a { color: #8a5a14; }
+    .hp-table { border-collapse: collapse; margin-top: 8px; font-size: .82rem; }
+    .hp-table th, .hp-table td { padding: 3px 14px 3px 0; text-align: left; border-bottom: 1px solid rgba(163,149,123,.5); }
+    .hp-table th { color: var(--ink-soft); font-weight: 600; font-size: .76rem; }
     .crucible .node-detail .enemies { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
     @media (max-width: 1499px) {
-      .planner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "team team" "node map" "loot map" "bonus score"; }
+      .planner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "team team" "node map" "loot map" "bonus score" "hpinfo hpinfo"; }
     }
 
     .board-stats {
@@ -816,7 +836,7 @@
     /* ─── Responsive ──────────────────────────────────────────────── */
     @media (max-width: 1000px) {
       .crucible { grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "side" "detail"; grid-template-rows: none; }
-      .planner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "team" "map" "node" "loot" "score" "bonus"; }
+      .planner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "team" "map" "node" "loot" "score" "bonus" "hpinfo"; }
       .planner .plan-team { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 860px) {
@@ -831,6 +851,7 @@
       :root { --frame-scale: 0.32; }
       .window { padding: 22px 20px 24px; }
       .hero { flex-direction: column; text-align: center; }
+      .hero-links { position: static; align-items: center; }
       .trait { grid-template-columns: 30px 36px 1fr; }
       .trait .ds { grid-column: 2 / -1; }
       .horns { grid-template-columns: minmax(0, 1fr); }
@@ -876,6 +897,10 @@
           <p class="subtitle">Limited Melee DPS · Patch 7.56 · Dawntrail</p>
         </div>
         <img class="axe" src="assets/ui/axe.png" alt="" />
+        <div class="hero-links">
+          <a class="pill" href="https://imseagullible.github.io/historical-crucible-rankings/" target="_blank" rel="noopener">Slop Leaderboard</a>
+          <button type="button" class="pill" id="slopOpen">Slop Disclosure</button>
+        </div>
       </div>
 
       <details class="fold" id="combos">
@@ -1136,9 +1161,43 @@
             <small id="planHpHint"></small>
           </div>
         </div>
+
+        <div class="hp-explain">
+          <div class="move-head">How Remaining HP is scored</div>
+          <div class="hp-body">
+            <p><strong>HP becomes points.</strong> The score uses the raw HP you finish with, not a percentage. Each board
+              has a fixed HP figure, and <code>points = ⌊5000 × HP ÷ board HP⌋ − 500</code> (never below 0). Board HP:
+              4,800 · 8,300 · 21,000 · 22,750 · 24,950 for boards 1–5, so anything at or under a tenth of that scores
+              nothing. Formula and board figures from <a href="https://evyx.gg/beastmaster/score-calculator" target="_blank" rel="noopener">evyx.gg</a>.</p>
+            <p><strong>Gear stacks onto one multiplier.</strong> The game keeps a single Max HP multiplier as a whole percent,
+              starting at 100. Each beast gear piece, in the order you pick it up, multiplies it and the result is rounded
+              down before the next piece. Your HP is then your starting max HP × that multiplier, rounded down. So the
+              percentages neither simply add up nor fully compound.</p>
+            <table class="hp-table">
+              <thead><tr><th>Picked up</th><th>Multiplier</th><th>1,702 HP becomes</th></tr></thead>
+              <tbody>
+                <tr><td>Belt of Constitution +20%</td><td>100 × 1.20 = 120</td><td>2,042</td></tr>
+                <tr><td>Ninja Suit +17%</td><td>120 × 1.17 = 140.4 → 140</td><td>2,382</td></tr>
+                <tr><td>Black Cowl +6%</td><td>140 × 1.06 = 148.4 → 148</td><td>2,518</td></tr>
+                <tr><td>Mythril Armor +15%</td><td>148 × 1.15 = 170.2 → 170</td><td>2,893 → 2,513 points on board 1</td></tr>
+              </tbody>
+            </table>
+            <p class="note">Adding the percentages (+58%) would give 2,689 HP; compounding them fully would give about 2,913.
+              The rule above matches every in-game reading logged so far, but it comes from testing, not game files.</p>
+          </div>
+        </div>
       </div>
 
     </section>
+
+    <dialog class="window paper slop" id="slopDialog">
+      <div class="win-title">Slop disclosure
+        <button type="button" class="x" id="slopClose" aria-label="Close">×</button></div>
+      <p>This has been done primarily via Claude Code. I won't try to pretend it's not - The HP formula was also
+        Claude assisted, so I do not claim it to be 100% accurate just that it was to my testing.</p>
+      <p>I mostly made this for the Run Planner. A lot of the other data is just there by happenstance. If you'd like
+        to do anything with any of this, go for it.</p>
+    </dialog>
 
     <dialog class="window paper" id="planDialog">
       <div class="win-title" id="dlgTitle"></div>
@@ -1231,6 +1290,12 @@
       <span class="ds">${t.desc}</span>
     </div>`).join("");
   document.getElementById("traitCount").textContent = `${TRAITS.length} traits`;
+
+  // Slop disclosure dialog: × or a click on the backdrop closes it
+  const slop = document.getElementById("slopDialog");
+  document.getElementById("slopOpen").addEventListener("click", () => slop.showModal());
+  document.getElementById("slopClose").addEventListener("click", () => slop.close());
+  slop.addEventListener("click", e => { if (e.target === slop) slop.close(); });
 
   // Nav links into a collapsed section open it first
   function openFold(hash) {
